@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-kernel-red: #D90429;
+    --color-kernel-dark: #2B2D42;
+    --color-kernel-gray: #8D99AE;
+
+    --animate-fade-in: fadeIn 0.5s ease-out;
+    --animate-slide-up: slideUp 0.5s ease-out;
+    /* Duración aleatoria manejada en el componente, aquí base */
+    --animate-meteor: meteor 5s linear infinite;
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    @keyframes slideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* CORRECCIÓN DE LA CAÍDA */
+    @keyframes meteor {
+        0% {
+            /* Empieza rotado apuntando al Sur-Oeste */
+            transform: rotate(215deg) translateX(0);
+            opacity: 1;
+        }
+        70% {
+            opacity: 1;
+        }
+        100% {
+            /* VALOR POSITIVO: Se mueve hacia adelante (abajo-izquierda) */
+            transform: rotate(215deg) translateX(-500px);
+            opacity: 0;
+        }
+    }
+}

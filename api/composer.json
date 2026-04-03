@@ -1,0 +1,24 @@
+{
+    "name": "windows/api",
+    "autoload": {
+        "psr-4": {
+            "Windows\\Api\\": "src/",
+            "Config\\": "config/",
+            "Models\\": "models/",
+            "Controllers\\": "controllers/"
+        }
+    },
+    "authors": [
+        {
+            "name": "José Gómez Samaniego",
+            "email": "71849684@continental.edu.pe"
+        }
+    ],
+    "require": {
+        "vlucas/phpdotenv": "^5.6",
+      "ext-pdo": "*",
+      "ext-zip": "*",
+      "ext-dom": "*",
+      "ext-openssl": "*"
+    }
+}
