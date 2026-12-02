@@ -7,9 +7,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit(0);
 }
 
-require_once 'vendor/autoload.php';
-require_once 'config/Database.php';
-require_once 'models/usuario.php';
+require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/config/Database.php';
+require_once __DIR__ . '/models/usuario.php';
 
 use Models\Usuario;
 

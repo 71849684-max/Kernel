@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Settings, Monitor, Tag, Users, Briefcase, Plus, Trash2, Edit2, X, Save, Activity } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
-const API_URL = 'http://localhost:8000/api_configuracion.php';
+const API_URL = apiUrl('/api_configuracion.php');
 
 const SettingsPage = () => {
     // Estados principales

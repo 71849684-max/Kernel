@@ -19,21 +19,17 @@ class Historial {
         if ($this->conn === null) return false;
 
         try {
-            $query = "EXEC uspBuscarHistorialCliente @Documento = :documento";
-            $stmt = $this->conn->prepare($query);
+            $stmt = $this->conn->prepare("CALL uspBuscarHistorialCliente(:documento)");
             $stmt->bindParam(':documento', $documento);
             $stmt->execute();
 
             $resultados = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
 
-            // Si el array está vacío, el cliente no existe
             if (count($resultados) === 0) {
                 return false;
             }
 
-            // --- AGRUPAR LOS DATOS PARA REACT ---
-
-            // 1. Datos del cliente (tomamos la primera fila porque se repite)
             $cliente = [
                 'nombres' => !empty($resultados[0]['RazonSocial'])
                     ? $resultados[0]['RazonSocial']
@@ -43,16 +39,13 @@ class Historial {
                 'direccion' => $resultados[0]['Direccion']
             ];
 
-            // 2. Agrupar Equipos y sus Tickets
             $equiposMap = [];
 
             foreach ($resultados as $row) {
-                // Si el cliente fue registrado pero aún no tiene equipos/tickets
                 if (empty($row['ID_EQUIPO'])) continue;
 
                 $idEquipo = $row['ID_EQUIPO'];
 
-                // Si el equipo aún no está en el mapa, lo creamos
                 if (!isset($equiposMap[$idEquipo])) {
                     $equiposMap[$idEquipo] = [
                         'id' => $idEquipo,
@@ -64,7 +57,6 @@ class Historial {
                     ];
                 }
 
-                // Agregamos el ticket a ese equipo específico
                 if (!empty($row['CodigoTicket'])) {
                     $equiposMap[$idEquipo]['historial'][] = [
                         'ticket' => $row['CodigoTicket'],
@@ -77,10 +69,9 @@ class Historial {
                 }
             }
 
-            // Retornamos el formato exacto que la interfaz React necesita
             return [
                 'cliente' => $cliente,
-                'equipos' => array_values($equiposMap) // Convierte a array indexado [0, 1, 2...]
+                'equipos' => array_values($equiposMap)
             ];
 
         } catch (PDOException $e) {
@@ -88,4 +79,3 @@ class Historial {
         }
     }
 }
-?>

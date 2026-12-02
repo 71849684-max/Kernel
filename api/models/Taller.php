@@ -1,5 +1,6 @@
 <?php
 namespace Models;
+
 require_once __DIR__ . '/../config/Database.php';
 
 use Config\Database;
@@ -11,7 +12,6 @@ class Taller {
 
     public function __construct() {
         $db = new Database();
-        // AQUI ESTA EL CAMBIO: Usamos connect() que es como se llama en tu archivo
         $this->conn = $db->connect();
     }
 
@@ -19,10 +19,11 @@ class Taller {
         if ($this->conn === null) return [];
 
         try {
-            $query = "EXEC uspListarTicketsTaller";
-            $stmt = $this->conn->prepare($query);
+            $stmt = $this->conn->prepare("CALL uspListarTicketsTaller()");
             $stmt->execute();
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $datos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+            return $datos;
         } catch (PDOException $e) {
             return [];
         }
@@ -32,34 +33,34 @@ class Taller {
         if ($this->conn === null) return false;
 
         try {
-            $query = "EXEC uspActualizarDiagnostico 
-                        @IdRecepcion = :id, 
-                        @Diagnostico = :diag, 
-                        @Costo = :costo, 
-                        @NuevoEstado = :estado, 
-                        @IdUsuario = :user";
+            $query = "CALL uspActualizarDiagnostico(:id, :diag, :costo, :estado, :user)";
 
             $stmt = $this->conn->prepare($query);
-
             $stmt->bindParam(':id', $id);
             $stmt->bindParam(':diag', $diagnostico);
             $stmt->bindParam(':costo', $costo);
             $stmt->bindParam(':estado', $estado);
             $stmt->bindParam(':user', $idUsuario);
 
-            return $stmt->execute();
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
         } catch (PDOException $e) {
             return false;
         }
     }
+
     public function listarEstados() {
         if ($this->conn === null) return [];
+
         try {
-            // Llamamos al SP de configuración que ya tienes
-            $query = "EXEC uspGestionarConfiguracion @Accion='LISTAR', @Entidad='ESTADO'";
-            $stmt = $this->conn->prepare($query);
+            $stmt = $this->conn->prepare(
+                "CALL uspGestionarConfiguracion('LISTAR', 'ESTADO', NULL, NULL, NULL)"
+            );
             $stmt->execute();
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $datos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+            return $datos;
         } catch (PDOException $e) {
             return [];
         }

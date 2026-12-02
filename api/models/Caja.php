@@ -20,40 +20,38 @@ class Caja {
         if ($this->conn === null) return false;
 
         try {
-            $query = "EXEC uspBuscarTicketCaja @CodigoTicket = :codigo";
-            $stmt = $this->conn->prepare($query);
+            $stmt = $this->conn->prepare("CALL uspBuscarTicketCaja(:codigo)");
             $stmt->bindParam(':codigo', $codigo);
             $stmt->execute();
 
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $datos = $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+            return $datos;
         } catch (PDOException $e) {
-            // Puedes registrar el error en un log si lo deseas
             return false;
         }
     }
 
     // --- Procesar la Entrega del Equipo ---
-    // En models/Caja.php
-    public function procesarEntrega($idRecepcion, $idUsuario, $metodoPago, $incluyeIGV = 1) {
+    public function procesarEntrega($idRecepcion, $idUsuario, $metodoPago, $incluyeIGV = 1, $tipoComprobante = '00') {
         try {
-            $query = "EXEC [dbo].[uspProcesarEntregaCaja] 
-                  @IdRecepcion = :idRecepcion, 
-                  @IdUsuario = :idUsuario, 
-                  @MetodoPago = :metodoPago,
-                  @IncluyeIGV = :incluyeIGV";
+            $query = "CALL uspProcesarEntregaCaja(
+                        :idRecepcion, :idUsuario, :metodoPago, :incluyeIGV, :tipoComprobante)";
 
             $stmt = $this->conn->prepare($query);
             $stmt->bindParam(':idRecepcion', $idRecepcion, PDO::PARAM_INT);
             $stmt->bindParam(':idUsuario', $idUsuario, PDO::PARAM_INT);
             $stmt->bindParam(':metodoPago', $metodoPago, PDO::PARAM_STR);
-            $stmt->bindParam(':incluyeIGV', $incluyeIGV, PDO::PARAM_INT); // Nuevo Binding
+            $stmt->bindParam(':incluyeIGV', $incluyeIGV, PDO::PARAM_INT);
+            $stmt->bindParam(':tipoComprobante', $tipoComprobante, PDO::PARAM_STR);
 
             $stmt->execute();
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $datos = $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+            return $datos;
         } catch (PDOException $e) {
             error_log("Error en Caja::procesarEntrega - " . $e->getMessage());
             return ["success" => 0, "message" => "Error de BD al procesar cobro."];
         }
     }
 }
-?>

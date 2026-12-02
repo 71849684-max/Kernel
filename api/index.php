@@ -10,7 +10,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') == 'OPTIONS') {
     exit();
 }
 
-require 'vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
 
 // Importamos el controlador
 use Controllers\AutenticacionController;

@@ -25,14 +25,20 @@ if ($method === 'GET') {
 elseif ($method === 'POST') {
     $data = json_decode(file_get_contents("php://input"), true);
     if (empty($data['idUsuario'])) {
-        $data['idUsuario'] = 1;
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "message" => "Sesión no válida: falta el usuario que registra la recepción."
+        ]);
+        exit;
     }
 
     $respuesta = $recepcion->registrarCompleto($data);
     if ($respuesta['success']) {
         echo json_encode([
             "success" => true,
-            "message" => $respuesta['message']
+            "message" => $respuesta['message'],
+            "ticket" => $respuesta['ticket'] ?? null
         ]);
     } else {
         echo json_encode([

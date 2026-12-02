@@ -67,7 +67,7 @@ try {
         }
         $incluyeIGV = $data['incluyeIGV'] ? 1 : 0;
         $tipoComprobante = $data['tipoComprobante'];
-        $resultado = $modelo->procesarEntrega($data['id'], $data['idUsuario'], $data['metodoPago'], $incluyeIGV);
+        $resultado = $modelo->procesarEntrega($data['id'], $data['idUsuario'], $data['metodoPago'], $incluyeIGV, $tipoComprobante);
 
         if ($resultado && isset($resultado['success']) && $resultado['success'] == 1) {
 

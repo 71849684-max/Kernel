@@ -46,11 +46,17 @@ try {
         }
 
         if (isset($input['id']) && isset($input['estado'])) {
+            if (empty($input['idUsuario'])) {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'message' => 'Sesión no válida: falta el usuario.']);
+                exit;
+            }
+
             $id = $input['id'];
             $diagnostico = $input['diagnostico'] ?? '';
             $costo = $input['costo'] ?? 0;
             $estado = $input['estado'];
-            $idUsuario = $input['idUsuario'] ?? 1;
+            $idUsuario = $input['idUsuario'];
 
             if ($taller->actualizarTicket($id, $diagnostico, $costo, $estado, $idUsuario)) {
                 echo json_encode(['success' => true, 'message' => 'Actualizado correctamente']);

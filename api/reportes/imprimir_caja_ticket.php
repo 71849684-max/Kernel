@@ -11,7 +11,7 @@ if (!$ticket) die("Error: No se especificó el número de ticket.");
 try {
     $db = new Database();
     $conn = $db->connect();
-    $query = "EXEC uspBuscarTicketCaja @CodigoTicket = :codigo";
+    $query = "CALL uspBuscarTicketCaja(:codigo)";
     $stmt = $conn->prepare($query);
     $stmt->bindParam(':codigo', $ticket);
     $stmt->execute();

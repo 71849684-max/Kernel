@@ -1,0 +1,9 @@
+/vendor/
+.env
+.env.*
+!.env.example
+*.log
+
+# Certificados digitales (nunca versionar llaves privadas)
+/sunat/certs/*
+!/sunat/certs/.gitkeep

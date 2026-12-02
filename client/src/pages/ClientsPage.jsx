@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { User, Building2, Save, X, Phone, Mail, Edit, Trash2, Search, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 // URL DE TU API PHP
-const API_URL = 'http://localhost:8000/api_clientes.php';
+const API_URL = apiUrl('/api_clientes.php');
 
 const ClientsPage = () => {
     // --- ESTADOS DE DATOS ---

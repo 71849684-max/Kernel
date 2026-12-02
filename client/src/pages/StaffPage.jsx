@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Plus, Phone, Mail, Edit, Trash2, X, Save, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
-const API_URL = 'http://localhost:8000/api_personal.php';
+const API_URL = apiUrl('/api_personal.php');
 
 const StaffPage = () => {
     const [personal, setPersonal] = useState([]);

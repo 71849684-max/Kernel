@@ -20,11 +20,11 @@ class SunatConfig {
         if ($this->conn === null) return false;
 
         try {
-            $query = "EXEC [dbo].[uspObtenerConfiguracionSunat]";
-            $stmt = $this->conn->prepare($query);
+            $stmt = $this->conn->prepare("CALL uspObtenerConfiguracionSunat()");
             $stmt->execute();
-
-            return $stmt->fetch(PDO::FETCH_ASSOC);
+            $datos = $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+            return $datos;
         } catch (PDOException $e) {
             error_log("Error en SunatConfig::obtenerConfiguracion - " . $e->getMessage());
             return false;
@@ -36,25 +36,12 @@ class SunatConfig {
         if ($this->conn === null) return false;
 
         try {
-            // Llamamos al procedimiento almacenado
-            $query = "EXEC [dbo].[uspActualizarConfiguracionSunat] 
-                      @RUC = :ruc, 
-                      @RazonSocial = :razon, 
-                      @NombreComercial = :nombreCom, 
-                      @Direccion = :dir, 
-                      @Ubigeo = :ubigeo, 
-                      @Distrito = :distrito, 
-                      @Provincia = :provincia, 
-                      @Departamento = :depto, 
-                      @UsuarioSOL = :usol, 
-                      @ClaveSOL = :csol, 
-                      @CertificadoPassword = :certpass, 
-                      @EntornoSUNAT = :entorno,
-                      @CertificadoRuta = :rutaCert";
+            $query = "CALL uspActualizarConfiguracionSunat(
+                        :ruc, :razon, :nombreCom, :dir, :ubigeo, :distrito, :provincia, :depto,
+                        :usol, :csol, :certpass, :entorno, :rutaCert)";
 
             $stmt = $this->conn->prepare($query);
 
-            // Bind de variables
             $stmt->bindParam(':ruc', $datos['RUC'], PDO::PARAM_STR);
             $stmt->bindParam(':razon', $datos['RazonSocial'], PDO::PARAM_STR);
             $stmt->bindParam(':nombreCom', $datos['NombreComercial'], PDO::PARAM_STR);
@@ -67,11 +54,11 @@ class SunatConfig {
             $stmt->bindParam(':csol', $datos['ClaveSOL'], PDO::PARAM_STR);
             $stmt->bindParam(':certpass', $datos['CertificadoPassword'], PDO::PARAM_STR);
             $stmt->bindParam(':entorno', $datos['EntornoSUNAT'], PDO::PARAM_INT);
-
-            // Pasamos la ruta, o NULL si no se subió un certificado nuevo
             $stmt->bindParam(':rutaCert', $rutaCertificado, PDO::PARAM_STR);
 
-            return $stmt->execute();
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
         } catch (PDOException $e) {
             error_log("Error en SunatConfig::actualizarConfiguracion - " . $e->getMessage());
             return false;

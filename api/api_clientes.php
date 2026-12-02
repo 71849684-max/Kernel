@@ -15,15 +15,16 @@ require_once __DIR__ . '/models/Cliente.php';
 use Models\Cliente;
 
 // ================== CONFIG ==================
-$API_TOKEN = "sk_12821.gmFKz35SUqHPA32ZZnKFucC1uFQJDMc7";
-
 $modelo = new Cliente();
+
+// Token de Decolecta: se configura en api/.env como DECOLECTA_API_TOKEN
+$API_TOKEN = $_ENV['DECOLECTA_API_TOKEN'] ?? $_SERVER['DECOLECTA_API_TOKEN'] ?? (getenv('DECOLECTA_API_TOKEN') ?: '');
 $method = $_SERVER['REQUEST_METHOD'];
 $data = json_decode(file_get_contents("php://input"), true);
 
 // ================== FUNCIÓN DECOLECTA ==================
 function buscarDatosExternos($numero, $token) {
-    if (!ctype_digit($numero)) return null;
+    if ($token === '' || !ctype_digit($numero)) return null;
 
     if (strlen($numero) === 8) {
         $url = "https://api.decolecta.com/v1/reniec/dni?numero=$numero";
@@ -86,6 +87,10 @@ try {
         if (isset($_GET['op']) && $_GET['op'] === 'buscar_documento') {
 
             $doc = $_GET['documento'] ?? '';
+            if ($API_TOKEN === '') {
+                echo json_encode(["success" => false, "message" => "Configure DECOLECTA_API_TOKEN en el servidor."]);
+                exit;
+            }
             $datos = buscarDatosExternos($doc, $API_TOKEN);
 
             if ($datos) {

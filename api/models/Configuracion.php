@@ -1,8 +1,11 @@
 <?php
 namespace Models;
+
 require_once __DIR__ . '/../config/Database.php';
+
 use Config\Database;
 use PDO;
+use PDOException;
 
 class Configuracion {
     private $conn;
@@ -13,39 +16,60 @@ class Configuracion {
     }
 
     public function listar($entidad) {
-        $query = "EXEC uspGestionarConfiguracion @Accion = 'LISTAR', @Entidad = :entidad";
+        $query = "CALL uspGestionarConfiguracion('LISTAR', :entidad, NULL, NULL, NULL)";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':entidad', $entidad);
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $datos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt->closeCursor();
+        return $datos;
     }
 
-    // ACTUALIZADO: Acepta $color (opcional)
     public function guardar($entidad, $nombre, $color = null) {
-        $query = "EXEC uspGestionarConfiguracion @Accion = 'GUARDAR', @Entidad = :entidad, @Nombre = :nombre, @Color = :color";
+        $query = "CALL uspGestionarConfiguracion('GUARDAR', :entidad, NULL, :nombre, :color)";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':entidad', $entidad);
         $stmt->bindParam(':nombre', $nombre);
-        $stmt->bindParam(':color', $color); // Si es null, SQL usará el default o null
-        return $stmt->execute();
+        $stmt->bindParam(':color', $color);
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
-    // ACTUALIZADO: Acepta $color (opcional)
     public function editar($entidad, $id, $nombre, $color = null) {
-        $query = "EXEC uspGestionarConfiguracion @Accion = 'EDITAR', @Entidad = :entidad, @Id = :id, @Nombre = :nombre, @Color = :color";
+        $query = "CALL uspGestionarConfiguracion('EDITAR', :entidad, :id, :nombre, :color)";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':entidad', $entidad);
         $stmt->bindParam(':id', $id);
         $stmt->bindParam(':nombre', $nombre);
         $stmt->bindParam(':color', $color);
-        return $stmt->execute();
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
     public function eliminar($entidad, $id) {
-        $query = "EXEC uspGestionarConfiguracion @Accion = 'ELIMINAR', @Entidad = :entidad, @Id = :id";
+        $query = "CALL uspGestionarConfiguracion('ELIMINAR', :entidad, :id, NULL, NULL)";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':entidad', $entidad);
         $stmt->bindParam(':id', $id);
-        return $stmt->execute();
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 }

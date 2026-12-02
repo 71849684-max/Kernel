@@ -7,16 +7,16 @@ Convencion:
 - P2 = medio
 
 ## P0
-- [ ] Mover secretos de `api/config/Database.php` a variables de entorno.
-- [ ] Mover token de `api/api_clientes.php` a variables de entorno.
+- [x] Mover secretos de `api/config/Database.php` a variables de entorno.
+- [x] Mover token de `api/api_clientes.php` a variables de entorno.
 - [ ] Definir y aplicar estrategia de autenticacion/autorizacion en endpoints criticos.
-- [ ] Corregir trazabilidad de usuario real (quitar `idUsuario: 1` hardcodeado).
+- [x] Corregir trazabilidad de usuario real (quitar `idUsuario: 1` hardcodeado).
 
 ## P1
 - [ ] Endurecer CORS (eliminar `*` y usar lista de origenes permitidos por entorno).
 - [ ] Estandarizar respuestas de error sin filtrar mensajes internos de excepcion.
-- [ ] Corregir inconsistencia de storage (`usuario` vs `usuario_activo`) en frontend.
-- [ ] Parametrizar URL de API en frontend (evitar `localhost` hardcodeado en paginas).
+- [x] Corregir inconsistencia de storage (`usuario` vs `usuario_activo`) en frontend.
+- [x] Parametrizar URL de API en frontend (evitar `localhost` hardcodeado en paginas).
 
 ## P2
 - [ ] Validacion robusta de carga de certificado en `api/api_sunat_config.php` (tipo, tamano, nombre seguro, permisos).

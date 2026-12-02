@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Search, DollarSign, PackageCheck, Printer, User, Smartphone, AlertCircle, CheckCircle, FileText } from 'lucide-react';
+import { apiUrl } from '../config/api';
+import { getIdUsuario } from '../utils/session';
 
 export default function CajaPage() {
     const [busqueda, setBusqueda] = useState("");
@@ -12,8 +14,8 @@ export default function CajaPage() {
     const [tipoComprobante, setTipoComprobante] = useState("00"); // '00' = Ticket, '03' = Boleta, '01' = Factura
     const [incluyeIGV, setIncluyeIGV] = useState(true);           // Por defecto asumimos que el precio dado ya tenía IGV
 
-    const API_CAJA = "http://localhost:8000/api_caja.php";
-    const TICKET_IMPRESION_URL = "http://localhost:8000/reportes/imprimir_caja_ticket.php";
+    const API_CAJA = apiUrl('/api_caja.php');
+    const TICKET_IMPRESION_URL = apiUrl('/reportes/imprimir_caja_ticket.php');
 
     // --- 1. BUSCAR TICKET (GET) ---
     const buscarTicket = async (e) => {
@@ -75,7 +77,7 @@ export default function CajaPage() {
             const payload = {
                 id: ticket.id,
                 metodoPago: saldoFinal > 0 ? metodoPago : 'Sin Costo / Ya pagado',
-                idUsuario: 1,
+                idUsuario: getIdUsuario(),
                 tipoComprobante: tipoComprobante,
                 incluyeIGV: incluyeIGV ? 1 : 0
             };

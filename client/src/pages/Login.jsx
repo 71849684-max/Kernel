@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { User, Lock, Eye, EyeOff, Loader2, ShieldCheck, Moon, Sun } from 'lucide-react';
 
 import logoKernel from '../assets/logo_kernel.png';
+import { apiUrl } from '../config/api';
 
 // --- COMPONENTE METEORITO ---
 const Meteor = ({ delay, left, top, duration }) => {
@@ -63,7 +64,7 @@ const Login = () => {
         setError(null);
 
         try {
-            const response = await fetch('http://localhost:8000/login_api.php', {
+            const response = await fetch(apiUrl('/login_api.php'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),

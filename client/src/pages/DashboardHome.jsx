@@ -4,6 +4,7 @@ import {
     Wrench, Users, ClipboardCheck, Clock, ArrowRight, Settings,
     Search, AlertCircle, CheckCircle2, Loader2, PackageCheck, Calendar
 } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 // --- COMPONENTES AUXILIARES ---
 const StatCard = ({ title, value, subtext, icon: Icon, bgClass, textClass, loading }) => (
@@ -59,7 +60,7 @@ export default function DashboardHome() {
     });
     const [loading, setLoading] = useState(true);
 
-    const API_DASHBOARD = "http://localhost:8000/api_dashboard.php";
+    const API_DASHBOARD = apiUrl('/api_dashboard.php');
 
     useEffect(() => {
         const fetchDashboard = async () => {

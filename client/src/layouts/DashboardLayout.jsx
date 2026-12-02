@@ -4,6 +4,7 @@ import {
     LayoutDashboard, ClipboardList, Wrench, History, Users, Settings,
     LogOut, Menu, X, Search, Sun, Moon, Bell, ChevronRight, ShieldCheck, UserCircle, Cog
 } from 'lucide-react';
+import { cerrarSesion, getUsuarioSesion } from '../utils/session';
 
 const SidebarItem = ({ icon: Icon, text, to, active }) => (
     <Link
@@ -30,12 +31,12 @@ const DashboardLayout = () => {
     const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
 
     useEffect(() => {
-        const storedUser = localStorage.getItem('usuario_activo');
+        const storedUser = getUsuarioSesion();
         if (!storedUser) {
             navigate('/');
             return;
         }
-        setUser(JSON.parse(storedUser));
+        setUser(storedUser);
 
         const handleResize = () => {
             const mobile = window.innerWidth < 1024;
@@ -54,7 +55,7 @@ const DashboardLayout = () => {
     }, [theme]);
 
     const handleLogout = () => {
-        localStorage.removeItem('usuario_activo');
+        cerrarSesion();
         navigate('/');
     };
 
@@ -102,7 +103,7 @@ const DashboardLayout = () => {
                 <div className="p-4 border-t border-gray-200 dark:border-white/10">
                     <div className={`mb-4 px-2 flex items-center gap-3 ${(!isSidebarOpen && !isMobile) && 'hidden'}`}>
                         <div className="h-10 w-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center text-red-600 font-bold">
-                            {user.empNombres.charAt(0)}{user.empApellidos.charAt(0)}
+                            {user.empNombres?.charAt(0)}{user.empApellidos?.charAt(0)}
                         </div>
                         <div className="overflow-hidden">
                             <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{user.empNombres}</p>
@@ -124,7 +125,7 @@ const DashboardLayout = () => {
                             <Menu size={24} />
                         </button>
                         <h2 className="text-xl font-bold text-gray-800 dark:text-white hidden md:block">
-                            Hola, {user.empNombres} 👋
+                            Hola, {user.empNombres || 'Usuario'} 👋
                         </h2>
                     </div>
 

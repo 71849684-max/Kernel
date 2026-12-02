@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { UserPlus, Shield, Key, X, Save, Trash2, Edit } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 // RUTAS API
-const API_ACCESOS = 'http://localhost:8000/api_accesos.php';
-const API_PERSONAL = 'http://localhost:8000/api_personal.php';
+const API_ACCESOS = apiUrl('/api_accesos.php');
+const API_PERSONAL = apiUrl('/api_personal.php');
 
 const AccessPage = () => {
     const [usuarios, setUsuarios] = useState([]);

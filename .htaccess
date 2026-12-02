@@ -1,0 +1,28 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # --- Bloqueos de seguridad (el DocumentRoot puede ser la raíz del repo) ---
+    RewriteRule ^\.git(/|$) - [F,L,NC]
+    RewriteRule ^api/\.env$ - [F,L,NC]
+    RewriteRule ^api/database(/|$) - [F,L,NC]
+    RewriteRule ^api/vendor(/|$) - [F,L,NC]
+    RewriteRule ^client/(src|node_modules)(/|$) - [F,L,NC]
+    RewriteRule ^(api\.rar|client/dist\.rar|README\.md)$ - [F,L,NC]
+
+    # --- Raíz del sitio ---
+    RewriteRule ^$ client/dist/index.html [L]
+
+    # --- Archivos generados por Vite ---
+    RewriteRule ^assets/(.*)$ client/dist/assets/$1 [L]
+    RewriteRule ^vite\.svg$ client/dist/vite.svg [L]
+    RewriteRule ^index\.html$ client/dist/index.html [L]
+
+    # --- La API PHP se sirve desde /api (carpeta real) ---
+    RewriteRule ^api(/|$) - [L]
+
+    # --- Cualquier ruta de React Router -> index.html ---
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ client/dist/index.html [L]
+</IfModule>

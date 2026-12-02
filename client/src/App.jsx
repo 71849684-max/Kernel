@@ -11,6 +11,7 @@ import TallerPage from "./pages/TallerPage.jsx";
 import CajaPage from "./pages/CajaPage.jsx";
 import HistoryPage from "./pages/HistoryPage.jsx";
 import ConfigureSUNATpage from "./pages/ConfiguracionSUNAT.jsx";
+import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
     return (
@@ -19,7 +20,7 @@ function App() {
             <Route path="/" element={<Login />} />
 
             {/* Rutas protegidas dentro del Dashboard */}
-            <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
                 <Route index element={<DashboardHome />} />
                 <Route path="staff" element={<StaffPage />} />       {/* Gestión de Personal */}
                 <Route path="access" element={<AccessPage />} />     {/* Gestión de Accesos */}

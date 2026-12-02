@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import html2canvas from 'html2canvas';
+import { API_BASE } from '../config/api';
+import { getIdUsuario } from '../utils/session';
 import {
     Save, Monitor, User, Briefcase, Search, DollarSign,
     Lock, Calculator, CheckSquare, ChevronDown, X, Loader2, AlertCircle,
     Printer, FileText, PlusCircle, Send
 } from 'lucide-react';
-
-const API_BASE = 'http://localhost:8000';
 
 const ReceptionPage = () => {
     // --- ESTADOS ---
@@ -144,11 +144,9 @@ const ReceptionPage = () => {
                 observacion: val.obs || 'Estado estándar'
             }));
 
-        const usuarioSesion = JSON.parse(localStorage.getItem('usuario')) || { id: 1 };
-
         const payload = {
             ...form,
-            idUsuario: usuarioSesion.id || 1,
+            idUsuario: getIdUsuario(),
             accesoriosSeleccionados: accesoriosEnviar
         };
 
@@ -166,7 +164,7 @@ const ReceptionPage = () => {
                 const telefonoCliente = clienteActual
                     ? (clienteActual.cliTelefono || clienteActual.Telefono || clienteActual.Celular || '')
                     : '';
-                const ticketLimpio = data.message.replace('Recepción registrada. Ticket: ', '').trim();
+                const ticketLimpio = (data.ticket || data.message.replace('Recepción registrada. Ticket: ', '')).trim();
 
                 setOrdenGenerada({
                     ticket: ticketLimpio,

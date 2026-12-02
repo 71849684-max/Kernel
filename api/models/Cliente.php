@@ -6,6 +6,7 @@ require_once __DIR__ . '/../config/Database.php';
 use Config\Database;
 use PDO;
 use PDOException;
+
 class Cliente {
     private $conn;
 
@@ -15,13 +16,17 @@ class Cliente {
     }
 
     public function listar() {
-        $stmt = $this->conn->prepare("EXEC uspGestionarClientes @Accion = 'LISTAR'");
+        $stmt = $this->conn->prepare(
+            "CALL uspGestionarClientes('LISTAR', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)"
+        );
         $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $datos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt->closeCursor();
+        return $datos;
     }
 
     public function registrarNatural($doc, $nom, $ape, $tel, $email, $dir) {
-        $query = "EXEC uspGestionarClientes @Accion = 'REGISTRAR_NATURAL', @Documento = :doc, @Nombre1 = :nom, @Nombre2 = :ape, @Telefono = :tel, @Email = :email, @Direccion = :dir";
+        $query = "CALL uspGestionarClientes('REGISTRAR_NATURAL', NULL, :doc, :nom, :ape, :tel, :email, :dir, 'natural')";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':doc', $doc);
         $stmt->bindParam(':nom', $nom);
@@ -29,22 +34,36 @@ class Cliente {
         $stmt->bindParam(':tel', $tel);
         $stmt->bindParam(':email', $email);
         $stmt->bindParam(':dir', $dir);
-        return $stmt->execute();
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
     public function registrarEmpresa($doc, $razon, $tel, $email, $dir) {
-        $query = "EXEC uspGestionarClientes @Accion = 'REGISTRAR_EMPRESA', @Documento = :doc, @Nombre1 = :razon, @Telefono = :tel, @Email = :email, @Direccion = :dir";
+        $query = "CALL uspGestionarClientes('REGISTRAR_EMPRESA', NULL, :doc, :razon, NULL, :tel, :email, :dir, 'empresa')";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':doc', $doc);
         $stmt->bindParam(':razon', $razon);
         $stmt->bindParam(':tel', $tel);
         $stmt->bindParam(':email', $email);
         $stmt->bindParam(':dir', $dir);
-        return $stmt->execute();
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
     public function actualizar($id, $doc, $nom1, $nom2, $tel, $email, $dir, $tipo) {
-        $query = "EXEC uspGestionarClientes @Accion = 'EDITAR', @IdCliente = :id, @Documento = :doc, @Nombre1 = :nom1, @Nombre2 = :nom2, @Telefono = :tel, @Email = :email, @Direccion = :dir, @TipoCliente = :tipo";
+        $query = "CALL uspGestionarClientes('EDITAR', :id, :doc, :nom1, :nom2, :tel, :email, :dir, :tipo)";
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':id', $id);
         $stmt->bindParam(':doc', $doc);
@@ -54,12 +73,28 @@ class Cliente {
         $stmt->bindParam(':email', $email);
         $stmt->bindParam(':dir', $dir);
         $stmt->bindParam(':tipo', $tipo);
-        return $stmt->execute();
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 
     public function eliminar($id) {
-        $stmt = $this->conn->prepare("EXEC uspGestionarClientes @Accion = 'ELIMINAR', @IdCliente = :id");
+        $stmt = $this->conn->prepare(
+            "CALL uspGestionarClientes('ELIMINAR', :id, NULL, NULL, NULL, NULL, NULL, NULL, NULL)"
+        );
         $stmt->bindParam(':id', $id);
-        return $stmt->execute();
+
+        try {
+            $resultado = $stmt->execute();
+            $stmt->closeCursor();
+            return $resultado;
+        } catch (PDOException $e) {
+            return false;
+        }
     }
 }

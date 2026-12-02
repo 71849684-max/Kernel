@@ -19,23 +19,24 @@ class Panel {
         if ($this->conn === null) return false;
 
         try {
-            $query = "EXEC uspObtenerDatosDashboard";
-            $stmt = $this->conn->prepare($query);
+            $stmt = $this->conn->prepare("CALL uspDashboardStats()");
             $stmt->execute();
+            $stats = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+            $stmt->closeCursor();
 
-            // 1. Obtenemos la primera consulta (Estadísticas)
-            $stats = $stmt->fetch(PDO::FETCH_ASSOC);
+            $stmt = $this->conn->prepare("CALL uspDashboardRecientes()");
+            $stmt->execute();
+            $recientes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
 
-            // 2. Pasamos a la segunda consulta (Últimas Recepciones)
-            $stmt->nextRowset();
-            $ultimasRecepciones = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-            // 3. Pasamos a la tercera consulta (Alertas)
-            $stmt->nextRowset();
+            $stmt = $this->conn->prepare("CALL uspDashboardAlertas()");
+            $stmt->execute();
             $alertas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $stmt->closeCursor();
+
             return [
                 'stats' => $stats,
-                'recientes' => $ultimasRecepciones,
+                'recientes' => $recientes,
                 'alertas' => $alertas
             ];
 

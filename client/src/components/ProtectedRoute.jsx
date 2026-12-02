@@ -1,7 +1,8 @@
 import { Navigate } from 'react-router-dom';
+import { getUsuarioSesion } from '../utils/session';
+
 const ProtectedRoute = ({ children }) => {
-    const usuario = localStorage.getItem('usuario_activo');
-    if (!usuario) {
+    if (!getUsuarioSesion()) {
         return <Navigate to="/" replace />;
     }
     return children;

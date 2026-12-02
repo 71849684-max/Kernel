@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Save, Building2, KeyRound, FileKey2, ShieldCheck, UploadCloud } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
-const API_SUNAT_CONFIG = 'http://localhost:8000/api_sunat_config.php';
+const API_SUNAT_CONFIG = apiUrl('/api_sunat_config.php');
 
 const ConfiguracionSUNAT = () => {
     const [form, setForm] = useState({

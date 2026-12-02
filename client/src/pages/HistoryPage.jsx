@@ -3,6 +3,7 @@ import {
     Search, User, MonitorSmartphone, Clock, CheckCircle,
     Wrench, ChevronDown, ChevronUp, FileText, Laptop
 } from 'lucide-react';
+import { apiUrl } from '../config/api';
 
 export default function HistoryPage() {
     // --- ESTADOS PARA LA INTERFAZ ---
@@ -15,7 +16,7 @@ export default function HistoryPage() {
     const [datosCliente, setDatosCliente] = useState(null);
     const [equiposCliente, setEquiposCliente] = useState([]);
 
-    const API_HISTORY = "http://localhost:8000/api_history.php";
+    const API_HISTORY = apiUrl('/api_history.php');
 
     // --- FUNCIONES DE INTERFAZ ---
     const handleBuscar = async (e) => {

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Wrench, Clock, Save, X, AlertCircle, List, Grid, CheckCircle, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { apiUrl } from '../config/api';
+import { getIdUsuario } from '../utils/session';
 
 export default function TallerPage() {
     const [tickets, setTickets] = useState([]);
@@ -11,8 +13,8 @@ export default function TallerPage() {
     const [modalAbierto, setModalAbierto] = useState(false);
     const [ticketSeleccionado, setTicketSeleccionado] = useState(null);
 
-    const API_TALLER_URL = "http://localhost:8000/api_taller.php";
-    const API_ESTADOS_URL = "http://localhost:8000/api_taller.php?accion=estados";
+    const API_TALLER_URL = apiUrl('/api_taller.php');
+    const API_ESTADOS_URL = apiUrl('/api_taller.php?accion=estados');
 
     const cargarDatosIniciales = async () => {
         setLoading(true);
@@ -70,7 +72,7 @@ export default function TallerPage() {
                 diagnostico: ticketSeleccionado.Diagnostico,
                 costo: parseFloat(ticketSeleccionado.Costo),
                 estado: parseInt(ticketSeleccionado.EstadoId),
-                idUsuario: 1
+                idUsuario: getIdUsuario()
             };
 
             const response = await fetch(API_TALLER_URL, {
